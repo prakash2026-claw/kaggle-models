@@ -58,6 +58,7 @@ with right_col:
     
         # Submit button for the form
         submit_button = st.form_submit_button("Predict")
+        st.write("Selected data is ...")
         
         user_inputs = {}
         
