@@ -64,11 +64,14 @@ with right_col:
         
         for col in sample_df.columns:
             val = selected_row[col]
-            # Use number_input for numbers, text_input for text/Russian sentences
-            if pd.api.types.is_numeric_dtype(sample_df[col]):
-                user_inputs[col] = st.number_input(col, value=float(val))
+            is_null = pd.isna(val)
+            
+            if pd.api.types.is_integer_dtype(sample_df[col]):
+                user_inputs[col] = st.number_input(col, value=None if is_null else int(val), step=1)
+            elif pd.api.types.is_float_dtype(sample_df[col]):
+                user_inputs[col] = st.number_input(col, value=None if is_null else float(val), step=0.01)
             else:
-                user_inputs[col] = st.text_input(col, value=str(val))    
+                user_inputs[col] = st.text_input(col, value="" if is_null else str(val)) 
     
         # # Submit button for the form  #this button moved to top of form.
         # submit_button = st.form_submit_button("Predict")
