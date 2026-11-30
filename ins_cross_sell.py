@@ -46,27 +46,31 @@ sample_df = ins_cross_sell_sample_train if dataset_choice == "Train" else ins_cr
 selected_idx = st.selectbox("Select a row to predict:", sample_df.index)
 selected_row = sample_df.loc[selected_idx]
 
-# 1. Reserve a spot ABOVE the form
-result_box = st.empty()
+left_col, right_col = st.columns([2, 1])
 
-# 3. Dynamically build the form with all columns from that row
-with st.form("prediction_form"):
+with right_col:
+    # 1. Reserve a spot ABOVE the form
+    result_box = st.empty()
 
-    # Submit button for the form
-    submit_button = st.form_submit_button("Predict")
+with left_col:
+    # 3. Dynamically build the form with all columns from that row
+    with st.form("prediction_form"):
     
-    user_inputs = {}
+        # Submit button for the form
+        submit_button = st.form_submit_button("Predict")
+        
+        user_inputs = {}
+        
+        for col in sample_df.columns:
+            val = selected_row[col]
+            # Use number_input for numbers, text_input for text/Russian sentences
+            if pd.api.types.is_numeric_dtype(sample_df[col]):
+                user_inputs[col] = st.number_input(col, value=float(val))
+            else:
+                user_inputs[col] = st.text_input(col, value=str(val))    
     
-    for col in sample_df.columns:
-        val = selected_row[col]
-        # Use number_input for numbers, text_input for text/Russian sentences
-        if pd.api.types.is_numeric_dtype(sample_df[col]):
-            user_inputs[col] = st.number_input(col, value=float(val))
-        else:
-            user_inputs[col] = st.text_input(col, value=str(val))    
-
-    # # Submit button for the form  #this button moved to top of form.
-    # submit_button = st.form_submit_button("Predict")
+        # # Submit button for the form  #this button moved to top of form.
+        # submit_button = st.form_submit_button("Predict")
 
 # 3. Handle Prediction Logic upon form submission
 if submit_button:
