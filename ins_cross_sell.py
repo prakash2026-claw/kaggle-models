@@ -1,6 +1,7 @@
 import pandas as pd
 from pycaret.classification import load_model, predict_model
 import streamlit as st
+import streamlit.components.v1 as components
 
 # Set page configurations
 st.set_page_config(page_title="Insurance Cross Selling Predictor", layout="centered")
@@ -21,56 +22,62 @@ st.write("Visit [Kaggle competition page](https://www.kaggle.com/competitions/pl
 ins_cross_sell_sample_train = pd.read_csv("ins_cross_sell_sample_train.csv")
 ins_cross_sell_sample_test = pd.read_csv("ins_cross_sell_sample_test.csv")
 
+
+
+
 with st.expander("View Sample Train Data"):
-    st.info("Copy & paste values below to test")
+    st.info("chose rows from below selection box to test model")
     st.dataframe(ins_cross_sell_sample_train, hide_index=True, use_container_width=True)
 
 with st.expander("View Sample Unseen Data"):
-    st.info("Copy & paste values below to test")
+    st.info("chose rows from below selection box to test model")
     st.dataframe(ins_cross_sell_sample_test, hide_index=True, use_container_width=True)
 
-st.write("Fill out the client realted details below to check the Insurance Cross Selling prediction.")
+# st.write("Fill out the client realted details below to check the Insurance Cross Selling prediction.")
 
-# 2. Build the Form Interface
+
+# 1. Let user choose between Train or Test sample
+dataset_choice = st.radio("Choose dataset:", ["Train", "Test"], horizontal=True)
+sample_df = ins_cross_sell_sample_train if dataset_choice == "Train" else ins_cross_sell_sample_test
+
+# sample_df = elec_gen_sample_train  #for only train case. for both cases see above.
+
+# 2. Let the user pick a row index
+selected_idx = st.selectbox("Select a row to predict:", sample_df.index)
+selected_row = sample_df.loc[selected_idx]
+
+# 1. Reserve a spot ABOVE the form
+result_box = st.empty()
+
+# 3. Dynamically build the form with all columns from that row
 with st.form("prediction_form"):
-    st.subheader("Numerical Inputs")
-    col1,col2 = st.columns(2)
-    
-    with col1:
-        Annual_Premium = st.number_input("Annual_Premium", min_value=0.0, value=2630.0)
-
-     
-    with col2:        
-        Age = st.number_input("Age", min_value=0, value=20)
-
-
-    st.subheader("Categorical Inputs")
-    col3,col4 = st.columns(2)
-    
-    with col3:
-        Gender = st.text_input("Gender", "Female")
-        Driving_License = st.text_input("Driving_License", "1")
-        Region_Code = st.text_input("Region_Code", "47.0")
-        Previously_Insured = st.text_input("Previously_Insured", "0")        
-        
-    with col4:
-        Vehicle_Age = st.text_input("Vehicle_Age", "< 1 Year")
-        Vehicle_Damage = st.text_input("Vehicle_Damage", "No")
-        Policy_Sales_Channel = st.text_input("Policy_Sales_Channel", "160.0")
-        Vintage = st.text_input("Vintage", "228")        
 
     # Submit button for the form
-    submit_button = st.form_submit_button("Predict Insurance Cross Selling")
+    submit_button = st.form_submit_button("Predict")
+    
+    user_inputs = {}
+    
+    for col in sample_df.columns:
+        val = selected_row[col]
+        # Use number_input for numbers, text_input for text/Russian sentences
+        if pd.api.types.is_numeric_dtype(sample_df[col]):
+            user_inputs[col] = st.number_input(col, value=float(val))
+        else:
+            user_inputs[col] = st.text_input(col, value=str(val))    
+
+    # # Submit button for the form  #this button moved to top of form.
+    # submit_button = st.form_submit_button("Predict")
 
 # 3. Handle Prediction Logic upon form submission
 if submit_button:
     # Compile the form inputs into a dictionary matching your PyCaret model's features
-    input_data = {'Gender': Gender,'Driving_License': Driving_License,'Region_Code': Region_Code,'Previously_Insured': Previously_Insured,'Vehicle_Age': Vehicle_Age,'Vehicle_Damage': Vehicle_Damage,'Policy_Sales_Channel': Policy_Sales_Channel,'Vintage': Vintage,'Age': Age,'Annual_Premium': Annual_Premium}    
+    # input_data = {'Gender': Gender,'Driving_License': Driving_License,'Region_Code': Region_Code,'Previously_Insured': Previously_Insured,'Vehicle_Age': Vehicle_Age,'Vehicle_Damage': Vehicle_Damage,'Policy_Sales_Channel': Policy_Sales_Channel,'Vintage': Vintage,'Age': Age,'Annual_Premium': Annual_Premium}    
     
     # Convert input dict to DataFrame
-    df = pd.DataFrame([input_data])
+    df = pd.DataFrame([user_inputs])
     
-    with st.spinner("Calculating risk..."):
+    # with st.spinner("Calculating risk..."):
+    with result_box.container():
         # Make the prediction using PyCaret
         predictions = predict_model(model, data=df,round=2,raw_score=True)
         # predictions = predict_model(model, data=df,round=2)
