@@ -48,11 +48,11 @@ selected_row = sample_df.loc[selected_idx]
 
 left_col, right_col = st.columns([2, 1])
 
-with right_col:
+with left_col:
     # 1. Reserve a spot ABOVE the form
     result_box = st.empty()
 
-with left_col:
+with right_col:
     # 3. Dynamically build the form with all columns from that row
     with st.form("prediction_form"):
     
