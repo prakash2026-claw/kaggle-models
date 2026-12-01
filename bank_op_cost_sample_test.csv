@@ -1,0 +1,4 @@
+IDCabang,KategoriKota,Wilayah,JumlahNasabahAktif,JumlahTeller,JumlahPegawai,JumlahATM,LuasCabang_m2,UmurCabang_tahun,JamOperasionalPerHari,TransaksiHarian,TransaksiBulanan,SkorKepuasanNasabah,KodeInternal
+CBG02872,Metro,Sulawesi,9665,9,28,5,531.0,6,6.7,591,13005,4.58,9638
+CBG01811,Kota Kecil,Sumatera,2882,5,20,3,290.0,26,8.0,98,2157,,6099
+CBG01506,Kota Besar,Jawa Timur,2764,2,11,1,361.0,9,7.4,260,5701,3.81,3971

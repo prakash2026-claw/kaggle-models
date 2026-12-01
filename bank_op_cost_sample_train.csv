@@ -1,0 +1,6 @@
+IDCabang,KategoriKota,Wilayah,JumlahNasabahAktif,JumlahTeller,JumlahPegawai,JumlahATM,LuasCabang_m2,UmurCabang_tahun,JamOperasionalPerHari,TransaksiHarian,TransaksiBulanan,SkorKepuasanNasabah,KodeInternal,BiayaOperasional_jutaPerBulan
+CBG00586,Kota Besar,Jawa Tengah,5019,7,27,1,230.0,33,7.6,349,7688,3.84,5370,248.17
+CBG01970,Kota Besar,Jawa Tengah,2964,5,17,4,203.0,25,9.0,279,6171,3.89,4423,197.81
+CBG02747,Kota Kecil,Sulawesi,2913,5,15,1,262.0,41,6.9,254,5609,3.99,1468,250.94
+CBG00540,Kota Besar,Jawa Timur,3518,5,18,2,282.0,26,7.9,309,6772,4.04,4046,210.36
+CBG01806,Metro,Jawa Timur,8881,8,20,5,496.0,38,8.5,613,13538,4.57,8033,350.2
