@@ -1,9 +1,10 @@
 import pandas as pd
 from pycaret.regression import load_model, predict_model
 import streamlit as st
+import streamlit.components.v1 as components
 
 # Set page configurations
-st.set_page_config(page_title="Bank Operational Cost Predictor", layout="centered")
+st.set_page_config(page_title="Bank Operational Cost Predictor", layout="wide")
 
 # 1. Load the trained PyCaret model (cached so it only loads once)
 @st.cache_resource
@@ -18,47 +19,71 @@ st.title("🏥 Bank Operational Cost Prediction Dashboard")
 st.write("Visit [Kaggle competition page](https://www.kaggle.com/competitions/prediksi-biaya-operasional-cabang-odp-b-2-2026) for more details.")
 st.write("Fill out the product,client and worker realted details below to check the Bank Operational Cost prediction.")
 
-# 2. Build the Form Interface
-with st.form("prediction_form"):
-    st.subheader("Numerical Inputs")
-    col1,col2 = st.columns(2)
-    
-    with col1:
-        JumlahNasabahAktif = st.number_input("JumlahNasabahAktif", min_value=0, value=5943)
-        JumlahTeller = st.number_input("JumlahTeller", min_value=0, value=2)
-        JumlahPegawai = st.number_input("JumlahPegawai", min_value=0, value=8)
-        JumlahATM = st.number_input("JumlahATM", min_value=0, value=4)
-        LuasCabang_m2 = st.number_input("LuasCabang_m2", min_value=0.0, value=466.0)
-     
-    with col2:        
-        UmurCabang_tahun = st.number_input("UmurCabang_tahun", min_value=0, value=5)
-        JamOperasionalPerHari = st.number_input("JamOperasionalPerHari", min_value=0.0, value=9.6)
-        TransaksiHarian = st.number_input("TransaksiHarian", min_value=0, value=366)
-        TransaksiBulanan = st.number_input("TransaksiBulanan", min_value=0, value=8059)
-        SkorKepuasanNasabah = st.number_input("SkorKepuasanNasabah", min_value=0.0, value=4.48)
-        KodeInternal = st.number_input("KodeInternal", min_value=0, value=3457)
+bank_op_cost_sample_train = pd.read_csv("bank_op_cost_sample_train.csv")
+bank_op_cost_sample_test = pd.read_csv("bank_op_cost_sample_test.csv")
 
-    st.subheader("Categorical Inputs")
-    col3,col4 = st.columns(2)
+
+with st.expander("View Sample Train Data"):
+    st.info("chose rows from below selection box to test model")
+    st.dataframe(bank_op_cost_sample_train, hide_index=True, use_container_width=True)
+
+with st.expander("View Sample Unseen Data"):
+    st.info("chose rows from below selection box to test model")
+    st.dataframe(bank_op_cost_sample_test, hide_index=True, use_container_width=True)
+
+# st.write("Fill out the client realted details below to check the Insurance Cross Selling prediction.")
+
+
+# 1. Let user choose between Train or Test sample
+dataset_choice = st.radio("Choose dataset:", ["Train", "Test"], horizontal=True)
+sample_df = bank_op_cost_sample_train if dataset_choice == "Train" else bank_op_cost_sample_test
+
+# sample_df = elec_gen_sample_train  #for only train case. for both cases see above.
+
+# 2. Let the user pick a row index
+selected_idx = st.selectbox("Select a row to predict:", sample_df.index)
+selected_row = sample_df.loc[selected_idx]
+
+left_col, right_col = st.columns([2, 1])
+
+with left_col:
+    # 1. Reserve a spot ABOVE the form
+    result_box = st.empty()
+
+with right_col:
+    # 3. Dynamically build the form with all columns from that row
+    with st.form("prediction_form"):
     
-    with col3:
-        KategoriKota = st.text_input("KategoriKota", "Kota Besar")
+        # Submit button for the form
+        submit_button = st.form_submit_button("Predict")
+        st.write("Selected data is ...")
         
-    with col4:
-        Wilayah = st.text_input("Wilayah", "Jawa Timur")
-
-    # Submit button for the form
-    submit_button = st.form_submit_button("Predict Bank Operational Cost")
+        user_inputs = {}
+        
+        for col in sample_df.columns:
+            val = selected_row[col]
+            is_null = pd.isna(val)
+            
+            if pd.api.types.is_integer_dtype(sample_df[col]):
+                user_inputs[col] = st.number_input(col, value=None if is_null else int(val), step=1)
+            elif pd.api.types.is_float_dtype(sample_df[col]):
+                user_inputs[col] = st.number_input(col, value=None if is_null else float(val), step=0.01)
+            else:
+                user_inputs[col] = st.text_input(col, value="" if is_null else str(val)) 
+    
+        # # Submit button for the form  #this button moved to top of form.
+        # submit_button = st.form_submit_button("Predict")
 
 # 3. Handle Prediction Logic upon form submission
 if submit_button:
     # Compile the form inputs into a dictionary matching your PyCaret model's features
-    input_data = {'KategoriKota': KategoriKota,'Wilayah': Wilayah,'JumlahNasabahAktif': JumlahNasabahAktif,'JumlahTeller': JumlahTeller,'JumlahPegawai': JumlahPegawai,'JumlahATM': JumlahATM,'LuasCabang_m2': LuasCabang_m2,'UmurCabang_tahun': UmurCabang_tahun,'JamOperasionalPerHari': JamOperasionalPerHari,'TransaksiHarian': TransaksiHarian,'TransaksiBulanan': TransaksiBulanan,'SkorKepuasanNasabah': SkorKepuasanNasabah,'KodeInternal': KodeInternal}    
+    # input_data = {'KategoriKota': KategoriKota,'Wilayah': Wilayah,'JumlahNasabahAktif': JumlahNasabahAktif,'JumlahTeller': JumlahTeller,'JumlahPegawai': JumlahPegawai,'JumlahATM': JumlahATM,'LuasCabang_m2': LuasCabang_m2,'UmurCabang_tahun': UmurCabang_tahun,'JamOperasionalPerHari': JamOperasionalPerHari,'TransaksiHarian': TransaksiHarian,'TransaksiBulanan': TransaksiBulanan,'SkorKepuasanNasabah': SkorKepuasanNasabah,'KodeInternal': KodeInternal}    
     
     # Convert input dict to DataFrame
-    df = pd.DataFrame([input_data])
+    df = pd.DataFrame([user_inputs])
     
-    with st.spinner("Calculating risk..."):
+    # with st.spinner("Calculating risk..."):
+    with result_box.container():        
         # Make the prediction using PyCaret
         #predictions = predict_model(model, data=df,round=2,raw_score=True)
         predictions = predict_model(model, data=df,round=2)
@@ -71,3 +96,5 @@ if submit_button:
         st.metric(label="Bank Operational Cost Result", value=f"Cost: {prediction_label}")
         # st.metric(label="Risk Status Result", value=f"Class: {prediction_label}")
         # st.metric(label="Prediction Confidence Scores", value=f"Class 0 Score:{prediction_score_0}, Class 1 Score:{prediction_score_1}")
+        st.info("Few useful plots:")
+        st.image("bank_op_cost_FeatureImportance.png")
