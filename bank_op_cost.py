@@ -98,3 +98,6 @@ if submit_button:
         # st.metric(label="Prediction Confidence Scores", value=f"Class 0 Score:{prediction_score_0}, Class 1 Score:{prediction_score_1}")
         st.info("Few useful plots:")
         st.image("bank_op_cost_FeatureImportance.png")
+        st.image("bank_op_cost_error.png")
+        st.image("bank_op_cost_residuals.png")
+        
