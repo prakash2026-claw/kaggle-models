@@ -93,7 +93,7 @@ if submit_button:
         
         # Display the result to the user
         st.success("### Prediction Complete!")
-        st.metric(label="Missing Measures Result", value=f"Cost: {prediction_label}")
+        st.metric(label="Missing Measures Result", value=f"Predicted Measure Value: {prediction_label}")
         # st.metric(label="Risk Status Result", value=f"Class: {prediction_label}")
         # st.metric(label="Prediction Confidence Scores", value=f"Class 0 Score:{prediction_score_0}, Class 1 Score:{prediction_score_1}")
         st.info("Few useful plots:")
