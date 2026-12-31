@@ -1,0 +1,5 @@
+id,patient_age,patient_sex,drug_name,indication,found,mol_weight,xlogp,tpsa,h_donors,h_acceptors
+603,57,1,SUTENT,RENAL CELL CARCINOMA,1,400.5,2.6,77.2,3.0,4.0
+327,32,2,MIRENA,CONTRACEPTION,1,312.4,3.3,37.3,1.0,2.0
+681,71,1,JAKAFI,MYELOFIBROSIS,1,404.4,,161.0,4.0,8.0
+411,4,1,CLARITIN CHEWABLE TABLETS,UNKNOWN,0,,,,,
