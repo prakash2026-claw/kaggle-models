@@ -3,6 +3,7 @@ pycaret==3.3.2
 streamlit==1.29.0
 numpy==1.26.4
 #numpy==2.0
+pyarrow<18.0.0
 catboost
 
 #streamlit==1.29.0
