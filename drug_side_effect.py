@@ -99,5 +99,7 @@ if submit_button:
         # st.metric(label="Risk Status Result", value=f"Class: {prediction_label}")
         st.metric(label="Prediction Confidence Scores", value=f"Class 1 Score:{prediction_score_0}, Class 2 Score:{prediction_score_1}")
         st.info("Few useful plots:")
-        st.image("drug_side_effect_FeatureImportance.png")
+        st.image("drug_side_effect_feature.png")
+        st.image("drug_side_effect_cr.png")
+        st.image("drug_side_effect_error.png")
       
