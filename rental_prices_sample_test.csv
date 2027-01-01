@@ -1,0 +1,5 @@
+id,city,day_type,room_type,person_capacity,host_is_superhost,multi,biz,cleanliness_rating,guest_satisfaction_overall,bedrooms,dist,metro_dist,attr_index_norm,rest_index_norm,lng,lat
+259536,9,0,0,2,0,0,1,10,94,1,2.764,0.177,6.28,2.96,16.404,48.223
+264644,6,1,0,2,0,0,0,9,87,1,4.167,0.434,24.47,12.97,-0.181,51.491
+254417,6,1,0,2,0,0,0,10,98,1,2.233,0.248,32.74,13.87,-0.099,51.499
+237323,4,1,0,4,0,0,0,9,93,1,0.961,0.244,13.24,50.05,19.053,47.49
